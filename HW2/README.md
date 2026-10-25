@@ -1,5 +1,5 @@
 <div dir="rtl" align="right">
-  # تمرین 2 HTTP
+# تمرین 2 HTTP
 ## سؤال ۱: تفاوت نسخه‌های HTTP
 
 **تفاوت نسخه‌های مختلف HTTP:**
