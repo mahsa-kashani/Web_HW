@@ -68,11 +68,15 @@ func TestProxy(t *testing.T) {
 		return resp
 	}
 
-	if code := get("", "").StatusCode; code != http.StatusUnauthorized {
-		t.Errorf("no token: expected 401, got %d", code)
+	resp := get("", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("no token: expected 401, got %d", resp.StatusCode)
 	}
+	defer resp.Body.Close()
 
-	resp := get(MakeToken("ali", secret, time.Hour), "admin")
+	resp = get(MakeToken("ali", secret, time.Hour), "admin")
+	defer resp.Body.Close()
+
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("valid token: expected 200, got %d", resp.StatusCode)
 	}

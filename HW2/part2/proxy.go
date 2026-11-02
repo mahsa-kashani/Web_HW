@@ -27,12 +27,16 @@ func deny(w http.ResponseWriter, message string) {
 func RequireJWT(next http.Handler, secret []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		auth := r.Header.Get("Authorization")
-		if !strings.HasPrefix(auth, "Bearer ") {
+		parts := strings.Fields(auth)
+
+		if len(parts) != 2 ||
+			!strings.EqualFold(parts[0], "Bearer") {
 			deny(w, "missing bearer token")
 			return
 		}
 
-		claims, err := CheckToken(strings.TrimPrefix(auth, "Bearer "), secret)
+		claims, err := CheckToken(parts[1], secret)
+
 		if err != nil {
 			log.Printf("rejected %s %s: %v", r.Method, r.URL.Path, err)
 			deny(w, "invalid token: "+err.Error())

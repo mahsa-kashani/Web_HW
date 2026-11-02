@@ -22,6 +22,10 @@ func main() {
 		log.Fatal("JWT_SECRET is not set")
 	}
 
+	if len(secret) < 32 {
+    log.Fatal("JWT_SECRET must be at least 32 bytes")
+	}
+
 	// Helper mode for creating a token: /proxy gen-token ali
 	if len(os.Args) >= 3 && os.Args[1] == "gen-token" {
 		fmt.Println(MakeToken(os.Args[2], secret, time.Hour))
