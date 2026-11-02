@@ -44,7 +44,7 @@ go.mod: ماژول Go (بدون وابستگی بیرونی و فقط با کت�
 Dockerfile: ساخت ایمیج پراکسی
 docker-compose.yml: اجرای پراکسی و go-httpbin و تعریف شبکه‌ها
 .env.example: نمونه‌ی تنظیمات (کلید JWT)
-اجرا
+اجرا:
 bash
 cp .env.example .env
 # در فایل .env یک مقدار تصادفی برای JWT_SECRET قرار می‌دهیم.
@@ -69,7 +69,7 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost/headers
 
 bash
 go test ./...
-نحوه‌ی کار
+نحوه‌ی کار:
 
 پراکسی از httputil.NewSingleHostReverseProxy استفاده می‌کند و قبل از آن یک middleware (تابع RequireJWT) قرار داده‌ام که توکن را بررسی می‌کند. مراحل بررسی توکن (در تابع CheckToken) به این صورت است:
 
@@ -86,7 +86,6 @@ go test ./...
 
 تنظیمات از طریق متغیرهای محیطی انجام می‌شود: JWT_SECRET (اجباری)، UPSTREAM_URL و LISTEN_ADDR (پیش‌فرض :8080).
 
-استفاده از ابزار هوش مصنوعی
 
 از Claude برای موارد زیر کمک گرفته‌ام:
 
