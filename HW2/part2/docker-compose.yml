@@ -1,0 +1,31 @@
+services:
+  # The legacy service. It is only on the internal network and publishes no ports on the host.
+  httpbin:
+    image: ghcr.io/mccutchen/go-httpbin
+    environment:
+      - PORT=8081
+    networks:
+      - internal
+    restart: unless-stopped
+
+  # The proxy. It is on both networks and is the only entry point from outside.
+  proxy:
+    build: .
+    environment:
+      - JWT_SECRET=${JWT_SECRET:?Please set JWT_SECRET in the .env file}
+      - UPSTREAM_URL=http://httpbin:8081
+      - LISTEN_ADDR=:8080
+    ports:
+      - "80:8080"
+    depends_on:
+      - httpbin
+    networks:
+      - internal
+      - public
+    restart: unless-stopped
+
+networks:
+  # internal: true means this network has no route to the outside
+  internal:
+    internal: true
+  public:
