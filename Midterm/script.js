@@ -7,6 +7,10 @@ const messageContainer = document.getElementById("message-container");
 // Get search result elements
 const searchResultsSection = document.getElementById("search-results-section");
 const searchResultsList = document.getElementById("search-results-list");
+const weatherSection = document.getElementById("weather-section");
+
+// Store the currently selected city
+let selectedCity = null;
 
 // Display a message to the user
 function showMessage(message, type = "info") {
@@ -62,7 +66,8 @@ async function handleSearch(event) {
   setLoading(true);
 
   try {
-    const cities = await searchCity(cityName);
+    const searchResults = await searchCity(cityName);
+    const cities = filterDuplicateCities(searchResults);
 
     if (cities.length === 0) {
       showMessage("شهری با این نام پیدا نشد.", "error");
@@ -114,9 +119,96 @@ function renderCityResults(cities) {
   });
 }
 
-// Handle the selected city
-function selectCity(city) {
-  console.log("Selected city:", city);
+// Handle city selection and load its weather
+async function selectCity(city) {
+  selectedCity = city;
+
+  searchResultsSection.hidden = true;
+  weatherSection.hidden = false;
+
+  hideMessage();
+  setLoading(true);
+
+  try {
+    const weatherData = await fetchWeather(city.latitude, city.longitude);
+
+    console.log(weatherData);
+  } catch (error) {
+    console.error(error);
+    showMessage("دریافت اطلاعات آب‌وهوا ناموفق بود.", "error");
+  } finally {
+    setLoading(false);
+  }
+}
+
+// Return the priority of a location based on its feature code.
+function getFeaturePriority(featureCode) {
+  const priorities = {
+    PPLC: 1,
+    PPLA: 2,
+    PPLA2: 3,
+    PPLA3: 4,
+    PPLA4: 5,
+    PPL: 6,
+    PPLL: 7,
+  };
+
+  return priorities[featureCode] ?? 99;
+}
+
+// Keep the highest-priority result among locations with the same name and administrative area.
+function filterDuplicateCities(cities) {
+  const uniqueCities = new Map();
+
+  cities.forEach((city) => {
+    const key = JSON.stringify([
+      city.name.trim().toLowerCase(),
+      city.admin1 || "",
+      city.country || "",
+    ]);
+
+    const existingCity = uniqueCities.get(key);
+
+    if (
+      !existingCity ||
+      getFeaturePriority(city.feature_code) <
+        getFeaturePriority(existingCity.feature_code)
+    ) {
+      uniqueCities.set(key, city);
+    }
+  });
+
+  return [...uniqueCities.values()];
+}
+
+// Fetch current weather and seven-day forecast
+async function fetchWeather(latitude, longitude) {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+
+  url.searchParams.set("latitude", latitude);
+  url.searchParams.set("longitude", longitude);
+
+  url.searchParams.set(
+    "current",
+    "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
+  );
+
+  url.searchParams.set(
+    "daily",
+    "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+  );
+
+  url.searchParams.set("timezone", "auto");
+  url.searchParams.set("forecast_days", "7");
+
+  //   const response = await fetch(url);
+  const response = await fetch("./data/forecast.json");
+
+  if (!response.ok) {
+    throw new Error("Weather request failed");
+  }
+
+  return await response.json();
 }
 
 // Register the search form event listener

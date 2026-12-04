@@ -1,0 +1,13 @@
+{
+  "results": [
+    {
+      "id": 1,
+      "name": "Tabriz",
+      "latitude": 38.08,
+      "longitude": 46.29,
+      "country": "Iran",
+      "admin1": "East Azerbaijan",
+      "timezone": "Asia/Tehran"
+    }
+  ]
+}
