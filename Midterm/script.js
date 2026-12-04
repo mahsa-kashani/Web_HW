@@ -33,6 +33,13 @@ const forecastList = document.getElementById("forecast-list");
 const recentCitiesSection = document.getElementById("recent-cities-section");
 const recentCitiesList = document.getElementById("recent-cities-list");
 
+const temperatureUnitSelect = document.getElementById(
+  "temperature-unit-select",
+);
+
+// Store the selected temperature unit
+let temperatureUnit = localStorage.getItem("temperatureUnit") || "celsius";
+
 // Store the currently selected city
 let selectedCity = null;
 // Store the latest weather data in application memory
@@ -40,252 +47,6 @@ let currentWeatherData = null;
 
 // Cache lifetime in milliseconds
 const CACHE_DURATION = 30 * 60 * 1000;
-
-// Display a message to the user
-function showMessage(message, type = "info") {
-  messageContainer.textContent = message;
-  messageContainer.className = `message-container ${type}`;
-  messageContainer.hidden = false;
-}
-
-// Hide the current message
-function hideMessage() {
-  messageContainer.hidden = true;
-  messageContainer.textContent = "";
-  messageContainer.className = "message-container";
-}
-
-// Update the loading state
-function setLoading(isLoading) {
-  searchButton.disabled = isLoading;
-  searchButton.textContent = isLoading ? "در حال دریافت..." : "جست‌وجو";
-}
-
-// Search for a city using the Open-Meteo Geocoding API
-async function searchCity(cityName) {
-  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
-
-  url.searchParams.set("name", cityName);
-  url.searchParams.set("count", "5");
-  url.searchParams.set("language", "fa");
-
-  const response = await fetch(url);
-  // const response = await fetch("./data/search.json");
-
-  if (!response.ok) {
-    throw new Error("City search request failed");
-  }
-
-  const data = await response.json();
-
-  return data.results || [];
-}
-
-// Handle city search form submission
-async function handleSearch(event) {
-  event.preventDefault();
-  weatherSection.hidden = true;
-
-  const cityName = cityInput.value.trim();
-
-  if (!cityName) {
-    showMessage("لطفاً نام شهر را وارد کنید.", "error");
-    return;
-  }
-
-  hideMessage();
-  setLoading(true);
-
-  try {
-    const searchResults = await searchCity(cityName);
-    const cities = filterDuplicateCities(searchResults);
-
-    if (cities.length === 0) {
-      showMessage("شهری با این نام پیدا نشد.", "error");
-      return;
-    }
-
-    if (cities.length === 1) {
-      selectCity(cities[0]);
-    } else {
-      renderCityResults(cities);
-    }
-  } catch (error) {
-    console.error(error);
-    showMessage("در دریافت اطلاعات شهر مشکلی پیش آمد.", "error");
-  } finally {
-    setLoading(false);
-  }
-}
-
-// Display available city search results
-function renderCityResults(cities) {
-  searchResultsList.replaceChildren();
-
-  searchResultsSection.hidden = false;
-
-  cities.forEach((city) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "city-result";
-
-    const name = document.createElement("span");
-    name.className = "city-result-name";
-    name.textContent = city.name;
-
-    const location = document.createElement("span");
-    location.className = "city-result-location";
-
-    location.textContent = [city.admin1, city.country]
-      .filter(Boolean)
-      .join("، ");
-
-    button.append(name, location);
-
-    button.addEventListener("click", () => {
-      selectCity(city);
-    });
-
-    searchResultsList.append(button);
-  });
-}
-
-// Handle city selection and load its weather
-// Select a city and load its weather data
-async function selectCity(city) {
-  selectedCity = city;
-  saveRecentCity(city);
-
-  searchResultsSection.hidden = true;
-
-  hideMessage();
-
-  const cachedEntry = getCachedWeather(city);
-
-  // Use fresh cached data when available
-  if (isCacheValid(cachedEntry)) {
-    weatherSection.hidden = false;
-    currentWeatherData = cachedEntry.data;
-    renderCurrentWeather(cachedEntry.data, city);
-    renderForecast(cachedEntry.data.daily);
-
-    const minutesAgo = Math.floor((Date.now() - cachedEntry.timestamp) / 60000);
-
-    showMessage(
-      `اطلاعات از حافظه محلی بارگذاری شد. دریافت اطلاعات: ${minutesAgo} دقیقه پیش.`,
-      "success",
-    );
-
-    return;
-  }
-
-  setLoading(true);
-  showMessage("در حال دریافت اطلاعات آب‌وهوا...", "info");
-
-  try {
-    const weatherData = await fetchWeather(city.latitude, city.longitude);
-    currentWeatherData = weatherData;
-    weatherSection.hidden = false;
-
-    saveCachedWeather(city, weatherData);
-
-    renderCurrentWeather(weatherData, city);
-    renderForecast(weatherData.daily);
-  } catch (error) {
-    console.error(error);
-    // Display expired cached data if the API request fails
-    if (cachedEntry) {
-      currentWeatherData = cachedEntry.data;
-      weatherSection.hidden = false;
-
-      renderCurrentWeather(currentWeatherData, city);
-      renderForecast(currentWeatherData.daily);
-
-      showMessage(
-        "ارتباط با سرویس برقرار نشد. اطلاعات قدیمی نمایش داده می‌شود.",
-        "error",
-      );
-    } else {
-      showMessage(
-        "دریافت اطلاعات آب‌وهوا ناموفق بود. اتصال اینترنت خود را بررسی کنید.",
-        "error",
-      );
-    }
-  } finally {
-    setLoading(false);
-    hideMessage();
-  }
-}
-
-// Return the priority of a location based on its feature code.
-function getFeaturePriority(featureCode) {
-  const priorities = {
-    PPLC: 1,
-    PPLA: 2,
-    PPLA2: 3,
-    PPLA3: 4,
-    PPLA4: 5,
-    PPL: 6,
-    PPLL: 7,
-  };
-
-  return priorities[featureCode] ?? 99;
-}
-
-// Keep the highest-priority result among locations with the same name and administrative area.
-function filterDuplicateCities(cities) {
-  const uniqueCities = new Map();
-
-  cities.forEach((city) => {
-    const key = JSON.stringify([
-      city.name.trim().toLowerCase(),
-      city.admin1 || "",
-      city.country || "",
-    ]);
-
-    const existingCity = uniqueCities.get(key);
-
-    if (
-      !existingCity ||
-      getFeaturePriority(city.feature_code) <
-        getFeaturePriority(existingCity.feature_code)
-    ) {
-      uniqueCities.set(key, city);
-    }
-  });
-
-  return [...uniqueCities.values()];
-}
-
-// Fetch current weather and seven-day forecast
-async function fetchWeather(latitude, longitude) {
-  const url = new URL("https://api.open-meteo.com/v1/forecast");
-
-  url.searchParams.set("latitude", latitude);
-  url.searchParams.set("longitude", longitude);
-
-  url.searchParams.set(
-    "current",
-    "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
-  );
-
-  url.searchParams.set(
-    "daily",
-    "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-  );
-
-  url.searchParams.set("timezone", "auto");
-  url.searchParams.set("forecast_days", "7");
-
-  const response = await fetch(url);
-  //   const response = await fetch("./data/forecast.json");
-
-  if (!response.ok) {
-    throw new Error("Weather request failed");
-  }
-
-  return await response.json();
-}
 
 // Map Open-Meteo weather codes to descriptions and icons
 const weatherConditions = {
@@ -327,14 +88,106 @@ const weatherConditions = {
   99: { description: "رعد و برق شدید", icon: "⛈️" },
 };
 
-// Get weather information from its code
-function getWeatherInfo(code) {
-  return (
-    weatherConditions[code] || {
-      description: "نامشخص",
-      icon: "❔",
-    }
+// Display a message to the user
+function showMessage(message, type = "info") {
+  messageContainer.textContent = message;
+  messageContainer.className = `message-container ${type}`;
+  messageContainer.hidden = false;
+}
+
+// Hide the current message
+function hideMessage() {
+  messageContainer.hidden = true;
+  messageContainer.textContent = "";
+  messageContainer.className = "message-container";
+}
+
+// Update the loading state
+function setLoading(isLoading) {
+  searchButton.disabled = isLoading;
+  searchButton.textContent = isLoading ? "در حال دریافت..." : "جست‌وجو";
+}
+
+// Search for a city using the Open-Meteo Geocoding API
+async function searchCity(cityName) {
+  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
+
+  url.searchParams.set("name", cityName);
+  url.searchParams.set("count", "5");
+  url.searchParams.set("language", "fa");
+
+  const response = await fetch(url);
+  // const response = await fetch("./data/search.json");
+
+  if (!response.ok) {
+    throw new Error("City search request failed");
+  }
+
+  const data = await response.json();
+
+  return data.results || [];
+}
+
+// Fetch current weather and seven-day forecast
+async function fetchWeather(latitude, longitude) {
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+
+  url.searchParams.set("latitude", latitude);
+  url.searchParams.set("longitude", longitude);
+
+  url.searchParams.set(
+    "current",
+    "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
   );
+
+  url.searchParams.set(
+    "daily",
+    "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+  );
+
+  url.searchParams.set("timezone", "auto");
+  url.searchParams.set("forecast_days", "7");
+
+  const response = await fetch(url);
+  //   const response = await fetch("./data/forecast.json");
+
+  if (!response.ok) {
+    throw new Error("Weather request failed");
+  }
+
+  return await response.json();
+}
+
+// Display available city search results
+function renderCityResults(cities) {
+  searchResultsList.replaceChildren();
+
+  searchResultsSection.hidden = false;
+
+  cities.forEach((city) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "city-result";
+
+    const name = document.createElement("span");
+    name.className = "city-result-name";
+    name.textContent = city.name;
+
+    const location = document.createElement("span");
+    location.className = "city-result-location";
+
+    location.textContent = [city.admin1, city.country]
+      .filter(Boolean)
+      .join("، ");
+
+    button.append(name, location);
+
+    button.addEventListener("click", () => {
+      selectCity(city);
+    });
+
+    searchResultsList.append(button);
+  });
 }
 
 // Render current weather information
@@ -419,12 +272,27 @@ function renderForecast(dailyData) {
   });
 }
 
-// Generate a unique cache key from city coordinates
-function getWeatherCacheKey(city) {
-  const latitude = Number(city.latitude).toFixed(4);
-  const longitude = Number(city.longitude).toFixed(4);
+// Render recent cities
+function renderRecentCities() {
+  const cities = getRecentCities();
 
-  return `weather_${latitude}_${longitude}`;
+  recentCitiesList.replaceChildren();
+
+  recentCitiesSection.hidden = cities.length === 0;
+
+  cities.forEach((city) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "recent-city-button";
+    button.textContent = city.name;
+
+    button.addEventListener("click", () => {
+      selectCity(city);
+    });
+
+    recentCitiesList.append(button);
+  });
 }
 
 // Retrieve cached weather data
@@ -472,12 +340,31 @@ function isCacheValid(cacheEntry) {
   return cacheAge < CACHE_DURATION;
 }
 
-// Store the selected temperature unit
-let temperatureUnit = localStorage.getItem("temperatureUnit") || "celsius";
+// Retrieve recent cities from localStorage
+function getRecentCities() {
+  try {
+    return JSON.parse(localStorage.getItem("recentCities")) || [];
+  } catch (error) {
+    console.error("Invalid recent cities data:", error);
+    return [];
+  }
+}
 
-const temperatureUnitSelect = document.getElementById(
-  "temperature-unit-select",
-);
+// Save a selected city in recent cities
+function saveRecentCity(city) {
+  const cities = getRecentCities();
+
+  const cityKey = getWeatherCacheKey(city);
+
+  const updatedCities = [
+    city,
+    ...cities.filter((item) => getWeatherCacheKey(item) !== cityKey),
+  ].slice(0, 5);
+
+  localStorage.setItem("recentCities", JSON.stringify(updatedCities));
+
+  renderRecentCities();
+}
 
 // Convert Celsius to Fahrenheit
 function convertTemperature(value, unit) {
@@ -507,57 +394,170 @@ function updateTemperatureUnit() {
   }
 }
 
-// Retrieve recent cities from localStorage
-function getRecentCities() {
+// Return the priority of a location based on its feature code.
+function getFeaturePriority(featureCode) {
+  const priorities = {
+    PPLC: 1,
+    PPLA: 2,
+    PPLA2: 3,
+    PPLA3: 4,
+    PPLA4: 5,
+    PPL: 6,
+    PPLL: 7,
+  };
+
+  return priorities[featureCode] ?? 99;
+}
+
+// Keep the highest-priority result among locations with the same name and administrative area.
+function filterDuplicateCities(cities) {
+  const uniqueCities = new Map();
+
+  cities.forEach((city) => {
+    const key = JSON.stringify([
+      city.name.trim().toLowerCase(),
+      city.admin1 || "",
+      city.country || "",
+    ]);
+
+    const existingCity = uniqueCities.get(key);
+
+    if (
+      !existingCity ||
+      getFeaturePriority(city.feature_code) <
+        getFeaturePriority(existingCity.feature_code)
+    ) {
+      uniqueCities.set(key, city);
+    }
+  });
+
+  return [...uniqueCities.values()];
+}
+
+// Get weather information from its code
+function getWeatherInfo(code) {
+  return (
+    weatherConditions[code] || {
+      description: "نامشخص",
+      icon: "❔",
+    }
+  );
+}
+
+// Generate a unique cache key from city coordinates
+function getWeatherCacheKey(city) {
+  const latitude = Number(city.latitude).toFixed(4);
+  const longitude = Number(city.longitude).toFixed(4);
+
+  return `weather_${latitude}_${longitude}`;
+}
+
+// Handle city search form submission
+async function handleSearch(event) {
+  event.preventDefault();
+
+  const cityName = cityInput.value.trim();
+
+  if (!cityName) {
+    showMessage("لطفاً نام شهر را وارد کنید.", "error");
+    return;
+  }
+
+  hideMessage();
+  searchResultsSection.hidden = true;
+  weatherSection.hidden = true;
+  setLoading(true);
+
   try {
-    return JSON.parse(localStorage.getItem("recentCities")) || [];
+    const searchResults = await searchCity(cityName);
+    const cities = filterDuplicateCities(searchResults);
+
+    if (cities.length === 0) {
+      showMessage("شهری با این نام پیدا نشد.", "error");
+      return;
+    }
+
+    if (cities.length === 1) {
+      await selectCity(cities[0]);
+    } else {
+      renderCityResults(cities);
+    }
   } catch (error) {
-    console.error("Invalid recent cities data:", error);
-    return [];
+    console.error(error);
+    showMessage("در دریافت اطلاعات شهر مشکلی پیش آمد.", "error");
+  } finally {
+    setLoading(false);
   }
 }
 
-// Save a selected city in recent cities
-function saveRecentCity(city) {
-  const cities = getRecentCities();
+// Handle city selection and load its weather
+// Select a city and load its weather data
+async function selectCity(city) {
+  selectedCity = city;
+  saveRecentCity(city);
 
-  const cityKey = getWeatherCacheKey(city);
+  searchResultsSection.hidden = true;
 
-  const updatedCities = [
-    city,
-    ...cities.filter((item) => getWeatherCacheKey(item) !== cityKey),
-  ].slice(0, 5);
+  hideMessage();
 
-  localStorage.setItem("recentCities", JSON.stringify(updatedCities));
+  const cachedEntry = getCachedWeather(city);
 
-  renderRecentCities();
-}
+  // Use fresh cached data when available
+  if (isCacheValid(cachedEntry)) {
+    weatherSection.hidden = false;
+    currentWeatherData = cachedEntry.data;
+    renderCurrentWeather(cachedEntry.data, city);
+    renderForecast(cachedEntry.data.daily);
 
-// Render recent cities
-function renderRecentCities() {
-  const cities = getRecentCities();
+    const minutesAgo = Math.floor((Date.now() - cachedEntry.timestamp) / 60000);
 
-  recentCitiesList.replaceChildren();
+    showMessage(
+      `اطلاعات از حافظه محلی بارگذاری شد. دریافت اطلاعات: ${minutesAgo} دقیقه پیش.`,
+      "success",
+    );
 
-  recentCitiesSection.hidden = cities.length === 0;
+    return;
+  }
 
-  cities.forEach((city) => {
-    const button = document.createElement("button");
+  setLoading(true);
+  showMessage("در حال دریافت اطلاعات آب‌وهوا...", "info");
 
-    button.type = "button";
-    button.className = "recent-city-button";
-    button.textContent = city.name;
+  try {
+    const weatherData = await fetchWeather(city.latitude, city.longitude);
+    currentWeatherData = weatherData;
+    weatherSection.hidden = false;
 
-    button.addEventListener("click", () => {
-      selectCity(city);
-    });
+    saveCachedWeather(city, weatherData);
 
-    recentCitiesList.append(button);
-  });
+    renderCurrentWeather(weatherData, city);
+    renderForecast(weatherData.daily);
+  } catch (error) {
+    console.error(error);
+    // Display expired cached data if the API request fails
+    if (cachedEntry) {
+      currentWeatherData = cachedEntry.data;
+      weatherSection.hidden = false;
+
+      renderCurrentWeather(currentWeatherData, city);
+      renderForecast(currentWeatherData.daily);
+
+      showMessage(
+        "ارتباط با سرویس برقرار نشد. اطلاعات قدیمی نمایش داده می‌شود.",
+        "error",
+      );
+    } else {
+      showMessage(
+        "دریافت اطلاعات آب‌وهوا ناموفق بود. اتصال اینترنت خود را بررسی کنید.",
+        "error",
+      );
+    }
+  } finally {
+    setLoading(false);
+    hideMessage();
+  }
 }
 
 // Register temperature unit selection event listener
-
 temperatureUnitSelect.addEventListener("change", updateTemperatureUnit);
 
 // Register the search form event listener
