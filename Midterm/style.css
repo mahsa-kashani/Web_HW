@@ -168,3 +168,51 @@ button:disabled {
   border-color: #bfdbfe;
   background-color: #eff6ff;
 }
+
+/* ==============================
+   Search results
+================================= */
+
+.search-results-section {
+  margin-top: 28px;
+}
+
+.search-results-section h2 {
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+.search-results-list {
+  display: grid;
+  gap: 12px;
+}
+
+.city-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background-color: var(--surface-color);
+  text-align: right;
+  color: var(--text-color);
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.city-result:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.city-result-name {
+  font-weight: 700;
+}
+
+.city-result-location {
+  color: var(--muted-color);
+  font-size: 0.9rem;
+}

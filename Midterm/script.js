@@ -4,6 +4,10 @@ const searchButton = document.getElementById("search-button");
 const cityInput = document.getElementById("city-input");
 const messageContainer = document.getElementById("message-container");
 
+// Get search result elements
+const searchResultsSection = document.getElementById("search-results-section");
+const searchResultsList = document.getElementById("search-results-list");
+
 // Display a message to the user
 function showMessage(message, type = "info") {
   messageContainer.textContent = message;
@@ -65,13 +69,54 @@ async function handleSearch(event) {
       return;
     }
 
-    console.log(cities);
+    if (cities.length === 1) {
+      selectCity(cities[0]);
+    } else {
+      renderCityResults(cities);
+    }
   } catch (error) {
     console.error(error);
     showMessage("در دریافت اطلاعات شهر مشکلی پیش آمد.", "error");
   } finally {
     setLoading(false);
   }
+}
+
+// Display available city search results
+function renderCityResults(cities) {
+  searchResultsList.replaceChildren();
+
+  searchResultsSection.hidden = false;
+
+  cities.forEach((city) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "city-result";
+
+    const name = document.createElement("span");
+    name.className = "city-result-name";
+    name.textContent = city.name;
+
+    const location = document.createElement("span");
+    location.className = "city-result-location";
+
+    location.textContent = [city.admin1, city.country]
+      .filter(Boolean)
+      .join("، ");
+
+    button.append(name, location);
+
+    button.addEventListener("click", () => {
+      selectCity(city);
+    });
+
+    searchResultsList.append(button);
+  });
+}
+
+// Handle the selected city
+function selectCity(city) {
+  console.log("Selected city:", city);
 }
 
 // Register the search form event listener
