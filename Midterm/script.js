@@ -70,6 +70,7 @@ async function searchCity(cityName) {
   url.searchParams.set("language", "fa");
 
   const response = await fetch(url);
+  // const response = await fetch("./data/search.json");
 
   if (!response.ok) {
     throw new Error("City search request failed");
@@ -156,7 +157,6 @@ async function selectCity(city) {
   saveRecentCity(city);
 
   searchResultsSection.hidden = true;
-  weatherSection.hidden = false;
 
   hideMessage();
 
@@ -164,6 +164,7 @@ async function selectCity(city) {
 
   // Use fresh cached data when available
   if (isCacheValid(cachedEntry)) {
+    weatherSection.hidden = false;
     currentWeatherData = cachedEntry.data;
     renderCurrentWeather(cachedEntry.data, city);
     renderForecast(cachedEntry.data.daily);
@@ -184,6 +185,7 @@ async function selectCity(city) {
   try {
     const weatherData = await fetchWeather(city.latitude, city.longitude);
     currentWeatherData = weatherData;
+    weatherSection.hidden = false;
 
     saveCachedWeather(city, weatherData);
 
@@ -194,6 +196,7 @@ async function selectCity(city) {
     // Display expired cached data if the API request fails
     if (cachedEntry) {
       currentWeatherData = cachedEntry.data;
+      weatherSection.hidden = false;
 
       renderCurrentWeather(currentWeatherData, city);
       renderForecast(currentWeatherData.daily);
@@ -274,8 +277,8 @@ async function fetchWeather(latitude, longitude) {
   url.searchParams.set("timezone", "auto");
   url.searchParams.set("forecast_days", "7");
 
-  //   const response = await fetch(url);
-  const response = await fetch("./data/forecast.json");
+  const response = await fetch(url);
+  //   const response = await fetch("./data/forecast.json");
 
   if (!response.ok) {
     throw new Error("Weather request failed");
