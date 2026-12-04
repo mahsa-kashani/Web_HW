@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>هوای شهر من</title>
+    <meta
+      name="description"
+      content="مشاهده وضعیت آب‌وهوا و پیش‌بینی هفت‌روزه شهرهای مختلف"
+    />
+
+    <!-- Connect to Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Load the Vazirmatn font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Main JavaScript file -->
+    <script src="script.js" defer></script>
+  </head>
+
+  <body>
+    <!-- Application header -->
+    <header class="app-header">
+      <div class="container">
+        <h1 class="app-title">هوای شهر من</h1>
+        <p class="app-subtitle">وضعیت آب‌وهوا را در شهر خودت دنبال کن</p>
+      </div>
+    </header>
+    <!-- Main application content -->
+    <main class="container">
+      <!-- City search section -->
+      <section class="search-section" aria-label="جست‌وجوی شهر">
+        <form id="search-form" class="search-form">
+          <label for="city-input">نام شهر</label>
+
+          <div class="search-input-group">
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              placeholder="مثلاً تهران یا Tabriz"
+              autocomplete="off"
+            />
+
+            <button type="submit" id="search-button">جست‌وجو</button>
+          </div>
+        </form>
+      </section>
+      <!-- Recently searched cities -->
+      <section id="recent-cities-section" class="recent-cities-section" hidden>
+        <h2>شهرهای اخیر</h2>
+
+        <div id="recent-cities-list" class="recent-cities-list">
+          <!-- Recent cities will be rendered here -->
+        </div>
+      </section>
+      <!-- Application messages -->
+      <div
+        id="message-container"
+        class="message-container"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+      <!-- City search results -->
+      <section
+        id="search-results-section"
+        class="search-results-section"
+        hidden
+      >
+        <h2>نتایج جست‌وجو</h2>
+
+        <div id="search-results-list" class="search-results-list">
+          <!-- Search results will be rendered here -->
+        </div>
+      </section>
+      <section id="weather-section" class="weather-section" hidden>
+        <!-- Current weather card -->
+        <section id="current-weather" class="current-weather">
+          <div class="current-weather-header">
+            <div>
+              <h2 id="city-name"></h2>
+              <p id="weather-description"></p>
+            </div>
+
+            <div id="current-weather-icon" class="weather-icon"></div>
+          </div>
+
+          <div class="current-temperature" dir="ltr">
+            <span id="current-temperature-value"></span>
+            <span id="temperature-unit"></span>
+          </div>
+
+          <p class="feels-like">
+            دمای احساسی:
+            <span id="feels-like-value" dir="ltr"></span>
+          </p>
+
+          <div class="weather-details">
+            <div class="weather-detail">
+              <span>رطوبت</span>
+              <strong id="humidity-value"></strong>
+            </div>
+
+            <div class="weather-detail">
+              <span>سرعت باد</span>
+              <strong id="wind-speed-value" dir="ltr"></strong>
+            </div>
+          </div>
+        </section>
+        <!-- Temperature unit selection -->
+        <div class="temperature-controls">
+          <label for="temperature-unit-select"> واحد دما: </label>
+
+          <select id="temperature-unit-select">
+            <option value="celsius">سانتی‌گراد</option>
+            <option value="fahrenheit">فارنهایت</option>
+          </select>
+        </div>
+        <!-- Seven-day weather forecast -->
+        <section class="forecast-section">
+          <h2>پیش‌بینی هفت روز آینده</h2>
+
+          <div id="forecast-list" class="forecast-list">
+            <!-- Forecast cards will be rendered here -->
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <p>هوای شهر من | اطلاعات هواشناسی با Open-Meteo</p>
+    </footer>
+  </body>
+</html>
