@@ -348,49 +348,6 @@ button:disabled {
   color: var(--muted-color);
   font-size: 0.8rem;
 }
-/* ==============================
-   Responsive layout
-================================= */
-
-@media (max-width: 900px) {
-  .forecast-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .app-header {
-    padding-top: 25px;
-  }
-
-  .app-title {
-    font-size: 1.6rem;
-  }
-
-  .search-section {
-    padding: 18px;
-  }
-
-  .search-input-group {
-    flex-direction: column;
-  }
-
-  .search-input-group button {
-    width: 100%;
-  }
-
-  .forecast-list {
-    grid-template-columns: 1fr;
-  }
-
-  .weather-details {
-    flex-direction: column;
-  }
-
-  .current-temperature {
-    font-size: 3rem;
-  }
-}
 
 /* ==============================
    Temperature unit controls
@@ -442,4 +399,83 @@ button:disabled {
 .recent-city-button:hover {
   border-color: var(--primary-color);
   color: var(--primary-color);
+}
+
+/* ==============================
+   General section spacing
+================================= */
+
+.weather-section {
+  margin-top: 28px;
+}
+
+/* ==============================
+   Application footer
+================================= */
+
+.app-footer {
+  text-align: center;
+  color: var(--muted-color);
+  padding: 40px 0 24px;
+  font-size: 0.9rem;
+}
+
+/* ==============================
+   Responsive layout
+================================= */
+
+@media (max-width: 900px) {
+  .forecast-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding-top: 25px;
+  }
+
+  .app-title {
+    font-size: 1.6rem;
+  }
+
+  .search-section {
+    padding: 18px;
+  }
+
+  .search-input-group {
+    flex-direction: column;
+  }
+
+  .search-input-group button {
+    width: 100%;
+  }
+
+  .forecast-list {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-details {
+    flex-direction: column;
+  }
+
+  .current-weather {
+    padding: 20px;
+  }
+
+  .current-weather-header h2 {
+    font-size: 1.2rem;
+  }
+
+  .weather-icon {
+    font-size: 2.5rem;
+  }
+
+  .current-temperature {
+    font-size: 3rem;
+  }
+
+  .temperature-controls {
+    flex-wrap: wrap;
+  }
 }
