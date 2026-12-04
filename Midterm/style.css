@@ -138,3 +138,33 @@ button:disabled {
 .search-input-group button:disabled {
   opacity: 0.6;
 }
+
+/* ==============================
+   Application messages
+================================= */
+
+.message-container {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--surface-color);
+}
+
+.message-container.error {
+  color: var(--error-color);
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.message-container.success {
+  color: var(--success-color);
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+.message-container.info {
+  color: var(--primary-color);
+  border-color: #bfdbfe;
+  background-color: #eff6ff;
+}
