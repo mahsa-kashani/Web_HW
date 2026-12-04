@@ -35,6 +35,8 @@ const recentCitiesList = document.getElementById("recent-cities-list");
 
 // Store the currently selected city
 let selectedCity = null;
+// Store the latest weather data in application memory
+let currentWeatherData = null;
 
 // Cache lifetime in milliseconds
 const CACHE_DURATION = 30 * 60 * 1000;
@@ -160,7 +162,9 @@ async function selectCity(city) {
 
   const cachedEntry = getCachedWeather(city);
 
+  // Use fresh cached data when available
   if (isCacheValid(cachedEntry)) {
+    currentWeatherData = cachedEntry.data;
     renderCurrentWeather(cachedEntry.data, city);
     renderForecast(cachedEntry.data.daily);
 
@@ -179,6 +183,7 @@ async function selectCity(city) {
 
   try {
     const weatherData = await fetchWeather(city.latitude, city.longitude);
+    currentWeatherData = weatherData;
 
     saveCachedWeather(city, weatherData);
 
@@ -186,7 +191,23 @@ async function selectCity(city) {
     renderForecast(weatherData.daily);
   } catch (error) {
     console.error(error);
-    showMessage("دریافت اطلاعات آب‌وهوا ناموفق بود.", "error");
+    // Display expired cached data if the API request fails
+    if (cachedEntry) {
+      currentWeatherData = cachedEntry.data;
+
+      renderCurrentWeather(currentWeatherData, city);
+      renderForecast(currentWeatherData.daily);
+
+      showMessage(
+        "ارتباط با سرویس برقرار نشد. اطلاعات قدیمی نمایش داده می‌شود.",
+        "error",
+      );
+    } else {
+      showMessage(
+        "دریافت اطلاعات آب‌وهوا ناموفق بود. اتصال اینترنت خود را بررسی کنید.",
+        "error",
+      );
+    }
   } finally {
     setLoading(false);
     hideMessage();
@@ -477,13 +498,9 @@ function updateTemperatureUnit() {
 
   localStorage.setItem("temperatureUnit", temperatureUnit);
 
-  if (selectedCity) {
-    const cachedEntry = getCachedWeather(selectedCity);
-
-    if (cachedEntry) {
-      renderCurrentWeather(cachedEntry.data, selectedCity);
-      renderForecast(cachedEntry.data.daily);
-    }
+  if (currentWeatherData && selectedCity) {
+    renderCurrentWeather(currentWeatherData, selectedCity);
+    renderForecast(currentWeatherData.daily);
   }
 }
 
