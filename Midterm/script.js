@@ -553,17 +553,17 @@ function renderRecentCities() {
   });
 }
 
-// Initialize the application
-function initializeApp() {
-  renderRecentCities();
-  console.log("Weather App initialized successfully!");
-}
-initializeApp();
-
-// Register temperature unit selection
-temperatureUnitSelect.value = temperatureUnit;
+// Register temperature unit selection event listener
 
 temperatureUnitSelect.addEventListener("change", updateTemperatureUnit);
 
 // Register the search form event listener
 searchForm.addEventListener("submit", handleSearch);
+
+// Initialize the application
+function initializeApp() {
+  renderRecentCities();
+  temperatureUnitSelect.value = temperatureUnit;
+  console.log("Weather App initialized successfully!");
+}
+initializeApp();
