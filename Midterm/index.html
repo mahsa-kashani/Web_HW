@@ -27,5 +27,34 @@
     <script src="script.js" defer></script>
   </head>
 
-  <body></body>
+  <body>
+    <!-- Application header -->
+    <header class="app-header">
+      <div class="container">
+        <h1 class="app-title">هوای شهر من</h1>
+        <p class="app-subtitle">وضعیت آب‌وهوا را در شهر خودت دنبال کن</p>
+      </div>
+    </header>
+    <!-- Main application content -->
+    <main class="container">
+      <!-- City search section -->
+      <section class="search-section" aria-label="جست‌وجوی شهر">
+        <form id="search-form" class="search-form">
+          <label for="city-input">نام شهر</label>
+
+          <div class="search-input-group">
+            <input
+              type="text"
+              id="city-input"
+              name="city"
+              placeholder="مثلاً تهران یا Tabriz"
+              autocomplete="off"
+            />
+
+            <button type="submit" id="search-button">جست‌وجو</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
 </html>
