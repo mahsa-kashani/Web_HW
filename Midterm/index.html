@@ -75,6 +75,41 @@
           <!-- Search results will be rendered here -->
         </div>
       </section>
+      <section id="weather-section" class="weather-section" hidden>
+        <!-- Current weather card -->
+        <section id="current-weather" class="current-weather">
+          <div class="current-weather-header">
+            <div>
+              <h2 id="city-name"></h2>
+              <p id="weather-description"></p>
+            </div>
+
+            <div id="current-weather-icon" class="weather-icon"></div>
+          </div>
+
+          <div class="current-temperature" dir="ltr">
+            <span id="current-temperature-value"></span>
+            <span id="temperature-unit"></span>
+          </div>
+
+          <p class="feels-like">
+            دمای احساسی:
+            <span id="feels-like-value" dir="ltr"></span>
+          </p>
+
+          <div class="weather-details">
+            <div class="weather-detail">
+              <span>رطوبت</span>
+              <strong id="humidity-value"></strong>
+            </div>
+
+            <div class="weather-detail">
+              <span>سرعت باد</span>
+              <strong id="wind-speed-value" dir="ltr"></strong>
+            </div>
+          </div>
+        </section>
+      </section>
     </main>
   </body>
 </html>

@@ -7,7 +7,24 @@ const messageContainer = document.getElementById("message-container");
 // Get search result elements
 const searchResultsSection = document.getElementById("search-results-section");
 const searchResultsList = document.getElementById("search-results-list");
+
+// Get current weather elements
 const weatherSection = document.getElementById("weather-section");
+const currentWeatherCard = document.getElementById("current-weather");
+const cityNameElement = document.getElementById("city-name");
+const weatherDescriptionElement = document.getElementById(
+  "weather-description",
+);
+const currentWeatherIcon = document.getElementById("current-weather-icon");
+
+const currentTemperatureElement = document.getElementById(
+  "current-temperature-value",
+);
+const temperatureUnitElement = document.getElementById("temperature-unit");
+const feelsLikeElement = document.getElementById("feels-like-value");
+
+const humidityElement = document.getElementById("humidity-value");
+const windSpeedElement = document.getElementById("wind-speed-value");
 
 // Store the currently selected city
 let selectedCity = null;
@@ -131,8 +148,7 @@ async function selectCity(city) {
 
   try {
     const weatherData = await fetchWeather(city.latitude, city.longitude);
-
-    console.log(weatherData);
+    renderCurrentWeather(weatherData, city);
   } catch (error) {
     console.error(error);
     showMessage("دریافت اطلاعات آب‌وهوا ناموفق بود.", "error");
@@ -259,6 +275,31 @@ function getWeatherInfo(code) {
       icon: "❔",
     }
   );
+}
+
+// Render current weather information
+function renderCurrentWeather(weatherData, city) {
+  const current = weatherData.current;
+  const weatherInfo = getWeatherInfo(current.weather_code);
+
+  cityNameElement.textContent = `${city.name}، ${city.country}`;
+
+  weatherDescriptionElement.textContent = weatherInfo.description;
+  currentWeatherIcon.textContent = weatherInfo.icon;
+
+  currentTemperatureElement.textContent = Math.round(current.temperature_2m);
+
+  temperatureUnitElement.textContent = "°C";
+
+  feelsLikeElement.textContent = `${Math.round(current.apparent_temperature)} °C`;
+
+  humidityElement.textContent = `${current.relative_humidity_2m}%`;
+
+  windSpeedElement.textContent = `${current.wind_speed_10m} km/h`;
+
+  currentWeatherCard.classList.toggle("day", current.is_day === 1);
+
+  currentWeatherCard.classList.toggle("night", current.is_day === 0);
 }
 
 // Register the search form event listener

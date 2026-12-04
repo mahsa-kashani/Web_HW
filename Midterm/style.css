@@ -216,3 +216,78 @@ button:disabled {
   color: var(--muted-color);
   font-size: 0.9rem;
 }
+
+/* ==============================
+   Current weather card
+================================= */
+
+.current-weather {
+  padding: 28px;
+  border-radius: 20px;
+  color: white;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  transition: background 0.3s;
+}
+
+.current-weather.day {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+}
+
+.current-weather.night {
+  background: linear-gradient(135deg, #172554, #334155);
+}
+
+.current-weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.current-weather-header h2 {
+  font-size: 1.5rem;
+}
+
+.current-weather-header p {
+  opacity: 0.9;
+}
+
+.weather-icon {
+  font-size: 3.5rem;
+}
+
+.current-temperature {
+  text-align: right;
+  margin-top: 20px;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.feels-like {
+  text-align: right;
+  margin-top: 4px;
+  opacity: 0.9;
+}
+
+.weather-details {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.weather-detail {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: rgb(255 255 255 / 15%);
+}
+
+.weather-detail span {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.weather-detail strong {
+  font-size: 1.1rem;
+  text-align: right;
+}
