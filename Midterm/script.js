@@ -318,11 +318,16 @@ function renderCurrentWeather(weatherData, city) {
   weatherDescriptionElement.textContent = weatherInfo.description;
   currentWeatherIcon.textContent = weatherInfo.icon;
 
-  currentTemperatureElement.textContent = Math.round(current.temperature_2m);
+  currentTemperatureElement.textContent = formatTemperature(
+    current.temperature_2m,
+  );
 
-  temperatureUnitElement.textContent = "°C";
+  temperatureUnitElement.textContent =
+    temperatureUnit === "celsius" ? "C" : "F";
 
-  feelsLikeElement.textContent = `${Math.round(current.apparent_temperature)} °C`;
+  feelsLikeElement.textContent = formatTemperature(
+    current.apparent_temperature,
+  );
 
   humidityElement.textContent = `${current.relative_humidity_2m}%`;
 
@@ -366,11 +371,11 @@ function renderForecast(dailyData) {
 
     const max = document.createElement("span");
     max.className = "forecast-max";
-    max.textContent = `${Math.round(dailyData.temperature_2m_max[index])}°`;
+    max.textContent = formatTemperature(dailyData.temperature_2m_max[index]);
 
     const min = document.createElement("span");
     min.className = "forecast-min";
-    min.textContent = `${Math.round(dailyData.temperature_2m_min[index])}°`;
+    min.textContent = formatTemperature(dailyData.temperature_2m_min[index]);
 
     temperatures.append(max, min);
 
@@ -437,6 +442,50 @@ function isCacheValid(cacheEntry) {
 
   return cacheAge < CACHE_DURATION;
 }
+
+// Store the selected temperature unit
+let temperatureUnit = localStorage.getItem("temperatureUnit") || "celsius";
+
+const temperatureUnitSelect = document.getElementById(
+  "temperature-unit-select",
+);
+
+// Convert Celsius to Fahrenheit
+function convertTemperature(value, unit) {
+  if (unit === "fahrenheit") {
+    return (value * 9) / 5 + 32;
+  }
+
+  return value;
+}
+
+// Format a temperature value
+function formatTemperature(value) {
+  const convertedValue = convertTemperature(value, temperatureUnit);
+
+  return `${Math.round(convertedValue)}°`;
+}
+
+// Update the temperature unit
+function updateTemperatureUnit() {
+  temperatureUnit = temperatureUnitSelect.value;
+
+  localStorage.setItem("temperatureUnit", temperatureUnit);
+
+  if (selectedCity) {
+    const cachedEntry = getCachedWeather(selectedCity);
+
+    if (cachedEntry) {
+      renderCurrentWeather(cachedEntry.data, selectedCity);
+      renderForecast(cachedEntry.data.daily);
+    }
+  }
+}
+
+// Register temperature unit selection
+temperatureUnitSelect.value = temperatureUnit;
+
+temperatureUnitSelect.addEventListener("change", updateTemperatureUnit);
 
 // Register the search form event listener
 searchForm.addEventListener("submit", handleSearch);
