@@ -211,5 +211,55 @@ async function fetchWeather(latitude, longitude) {
   return await response.json();
 }
 
+// Map Open-Meteo weather codes to descriptions and icons
+const weatherConditions = {
+  0: { description: "صاف", icon: "☀️" },
+
+  1: { description: "کمی ابری", icon: "🌤️" },
+  2: { description: "کمی ابری", icon: "⛅" },
+  3: { description: "ابری", icon: "☁️" },
+
+  45: { description: "مه", icon: "🌫️" },
+  48: { description: "مه", icon: "🌫️" },
+
+  51: { description: "نم‌نم باران", icon: "🌦️" },
+  53: { description: "نم‌نم باران", icon: "🌦️" },
+  55: { description: "نم‌نم باران", icon: "🌧️" },
+  56: { description: "نم‌نم باران", icon: "🌧️" },
+  57: { description: "نم‌نم باران", icon: "🌧️" },
+
+  61: { description: "باران", icon: "🌧️" },
+  63: { description: "باران", icon: "🌧️" },
+  65: { description: "باران شدید", icon: "🌧️" },
+  66: { description: "باران", icon: "🌧️" },
+  67: { description: "باران شدید", icon: "🌧️" },
+
+  71: { description: "برف", icon: "🌨️" },
+  73: { description: "برف", icon: "🌨️" },
+  75: { description: "برف شدید", icon: "❄️" },
+  77: { description: "دانه‌های برف", icon: "❄️" },
+
+  80: { description: "رگبار باران", icon: "🌦️" },
+  81: { description: "رگبار باران", icon: "🌧️" },
+  82: { description: "رگبار شدید", icon: "⛈️" },
+
+  85: { description: "رگبار برف", icon: "🌨️" },
+  86: { description: "رگبار شدید برف", icon: "❄️" },
+
+  95: { description: "رعد و برق", icon: "⛈️" },
+  96: { description: "رعد و برق و تگرگ", icon: "⛈️" },
+  99: { description: "رعد و برق شدید", icon: "⛈️" },
+};
+
+// Get weather information from its code
+function getWeatherInfo(code) {
+  return (
+    weatherConditions[code] || {
+      description: "نامشخص",
+      icon: "❔",
+    }
+  );
+}
+
 // Register the search form event listener
 searchForm.addEventListener("submit", handleSearch);
