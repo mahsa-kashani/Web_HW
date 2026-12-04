@@ -145,6 +145,7 @@ button:disabled {
 
 .message-container {
   margin-top: 20px;
+  margin-bottom: 20px;
   padding: 14px 18px;
   border-radius: 10px;
   border: 1px solid var(--border-color);
@@ -290,4 +291,103 @@ button:disabled {
 .weather-detail strong {
   font-size: 1.1rem;
   text-align: right;
+}
+
+/* ==============================
+   Seven-day forecast
+================================= */
+
+.forecast-section {
+  margin-top: 28px;
+}
+
+.forecast-section h2 {
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.forecast-card {
+  padding: 16px 10px;
+  text-align: center;
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.forecast-day {
+  font-weight: 600;
+}
+
+.forecast-icon {
+  font-size: 2rem;
+  margin: 8px 0;
+}
+
+.forecast-temperatures {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.forecast-max {
+  font-weight: 700;
+}
+
+.forecast-min {
+  color: var(--muted-color);
+}
+
+.forecast-precipitation {
+  margin-top: 8px;
+  color: var(--muted-color);
+  font-size: 0.8rem;
+}
+/* ==============================
+   Responsive layout
+================================= */
+
+@media (max-width: 900px) {
+  .forecast-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    padding-top: 25px;
+  }
+
+  .app-title {
+    font-size: 1.6rem;
+  }
+
+  .search-section {
+    padding: 18px;
+  }
+
+  .search-input-group {
+    flex-direction: column;
+  }
+
+  .search-input-group button {
+    width: 100%;
+  }
+
+  .forecast-list {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-details {
+    flex-direction: column;
+  }
+
+  .current-temperature {
+    font-size: 3rem;
+  }
 }

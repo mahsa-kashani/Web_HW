@@ -26,6 +26,9 @@ const feelsLikeElement = document.getElementById("feels-like-value");
 const humidityElement = document.getElementById("humidity-value");
 const windSpeedElement = document.getElementById("wind-speed-value");
 
+// Get forecast container
+const forecastList = document.getElementById("forecast-list");
+
 // Store the currently selected city
 let selectedCity = null;
 
@@ -149,6 +152,7 @@ async function selectCity(city) {
   try {
     const weatherData = await fetchWeather(city.latitude, city.longitude);
     renderCurrentWeather(weatherData, city);
+    renderForecast(weatherData.daily);
   } catch (error) {
     console.error(error);
     showMessage("دریافت اطلاعات آب‌وهوا ناموفق بود.", "error");
@@ -300,6 +304,58 @@ function renderCurrentWeather(weatherData, city) {
   currentWeatherCard.classList.toggle("day", current.is_day === 1);
 
   currentWeatherCard.classList.toggle("night", current.is_day === 0);
+}
+
+// Render the seven-day weather forecast
+function renderForecast(dailyData) {
+  forecastList.replaceChildren();
+
+  dailyData.time.forEach((date, index) => {
+    const weatherInfo = getWeatherInfo(dailyData.weather_code[index]);
+
+    const card = document.createElement("article");
+    card.className = "forecast-card";
+
+    const day = document.createElement("div");
+    day.className = "forecast-day";
+
+    if (index === 0) {
+      day.textContent = "امروز";
+    } else {
+      day.textContent = new Date(`${date}T12:00:00`).toLocaleDateString(
+        "fa-IR",
+        {
+          weekday: "long",
+        },
+      );
+    }
+
+    const icon = document.createElement("div");
+    icon.className = "forecast-icon";
+    icon.textContent = weatherInfo.icon;
+
+    const temperatures = document.createElement("div");
+    temperatures.className = "forecast-temperatures";
+
+    const max = document.createElement("span");
+    max.className = "forecast-max";
+    max.textContent = `${Math.round(dailyData.temperature_2m_max[index])}°`;
+
+    const min = document.createElement("span");
+    min.className = "forecast-min";
+    min.textContent = `${Math.round(dailyData.temperature_2m_min[index])}°`;
+
+    temperatures.append(max, min);
+
+    const precipitation = document.createElement("div");
+    precipitation.className = "forecast-precipitation";
+
+    precipitation.textContent = `بارش: ${dailyData.precipitation_probability_max[index] ?? "نامشخص"}٪`;
+
+    card.append(day, icon, temperatures, precipitation);
+
+    forecastList.append(card);
+  });
 }
 
 // Register the search form event listener
