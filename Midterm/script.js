@@ -32,6 +32,9 @@ const forecastList = document.getElementById("forecast-list");
 // Store the currently selected city
 let selectedCity = null;
 
+// Cache lifetime in milliseconds
+const CACHE_DURATION = 30 * 60 * 1000;
+
 // Display a message to the user
 function showMessage(message, type = "info") {
   messageContainer.textContent = message;
@@ -74,6 +77,7 @@ async function searchCity(cityName) {
 // Handle city search form submission
 async function handleSearch(event) {
   event.preventDefault();
+  weatherSection.hidden = true;
 
   const cityName = cityInput.value.trim();
 
@@ -140,6 +144,7 @@ function renderCityResults(cities) {
 }
 
 // Handle city selection and load its weather
+// Select a city and load its weather data
 async function selectCity(city) {
   selectedCity = city;
 
@@ -147,10 +152,31 @@ async function selectCity(city) {
   weatherSection.hidden = false;
 
   hideMessage();
+
+  const cachedEntry = getCachedWeather(city);
+
+  if (isCacheValid(cachedEntry)) {
+    renderCurrentWeather(cachedEntry.data, city);
+    renderForecast(cachedEntry.data.daily);
+
+    const minutesAgo = Math.floor((Date.now() - cachedEntry.timestamp) / 60000);
+
+    showMessage(
+      `اطلاعات از حافظه محلی بارگذاری شد. دریافت اطلاعات: ${minutesAgo} دقیقه پیش.`,
+      "success",
+    );
+
+    return;
+  }
+
   setLoading(true);
+  showMessage("در حال دریافت اطلاعات آب‌وهوا...", "info");
 
   try {
     const weatherData = await fetchWeather(city.latitude, city.longitude);
+
+    saveCachedWeather(city, weatherData);
+
     renderCurrentWeather(weatherData, city);
     renderForecast(weatherData.daily);
   } catch (error) {
@@ -158,6 +184,7 @@ async function selectCity(city) {
     showMessage("دریافت اطلاعات آب‌وهوا ناموفق بود.", "error");
   } finally {
     setLoading(false);
+    hideMessage();
   }
 }
 
@@ -356,6 +383,59 @@ function renderForecast(dailyData) {
 
     forecastList.append(card);
   });
+}
+
+// Generate a unique cache key from city coordinates
+function getWeatherCacheKey(city) {
+  const latitude = Number(city.latitude).toFixed(4);
+  const longitude = Number(city.longitude).toFixed(4);
+
+  return `weather_${latitude}_${longitude}`;
+}
+
+// Retrieve cached weather data
+function getCachedWeather(city) {
+  const key = getWeatherCacheKey(city);
+  const cachedValue = localStorage.getItem(key);
+
+  if (!cachedValue) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(cachedValue);
+  } catch (error) {
+    console.error("Invalid cache data:", error);
+    localStorage.removeItem(key);
+    return null;
+  }
+}
+
+// Save weather data in localStorage
+function saveCachedWeather(city, weatherData) {
+  const key = getWeatherCacheKey(city);
+
+  const cacheEntry = {
+    data: weatherData,
+    timestamp: Date.now(),
+  };
+
+  try {
+    localStorage.setItem(key, JSON.stringify(cacheEntry));
+  } catch (error) {
+    console.error("Unable to save weather cache:", error);
+  }
+}
+
+// Check whether cached data is still fresh
+function isCacheValid(cacheEntry) {
+  if (!cacheEntry || !cacheEntry.timestamp) {
+    return false;
+  }
+
+  const cacheAge = Date.now() - cacheEntry.timestamp;
+
+  return cacheAge < CACHE_DURATION;
 }
 
 // Register the search form event listener
