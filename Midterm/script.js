@@ -457,6 +457,8 @@ async function handleSearch(event) {
   event.preventDefault();
 
   const cityName = cityInput.value.trim();
+  searchResultsSection.hidden = true;
+  weatherSection.hidden = true;
 
   if (!cityName) {
     showMessage("لطفاً نام شهر را وارد کنید.", "error");
@@ -464,8 +466,6 @@ async function handleSearch(event) {
   }
 
   hideMessage();
-  searchResultsSection.hidden = true;
-  weatherSection.hidden = true;
   setLoading(true);
 
   try {
