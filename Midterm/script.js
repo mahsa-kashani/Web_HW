@@ -29,6 +29,10 @@ const windSpeedElement = document.getElementById("wind-speed-value");
 // Get forecast container
 const forecastList = document.getElementById("forecast-list");
 
+// Get recent cities elements
+const recentCitiesSection = document.getElementById("recent-cities-section");
+const recentCitiesList = document.getElementById("recent-cities-list");
+
 // Store the currently selected city
 let selectedCity = null;
 
@@ -147,6 +151,7 @@ function renderCityResults(cities) {
 // Select a city and load its weather data
 async function selectCity(city) {
   selectedCity = city;
+  saveRecentCity(city);
 
   searchResultsSection.hidden = true;
   weatherSection.hidden = false;
@@ -481,6 +486,62 @@ function updateTemperatureUnit() {
     }
   }
 }
+
+// Retrieve recent cities from localStorage
+function getRecentCities() {
+  try {
+    return JSON.parse(localStorage.getItem("recentCities")) || [];
+  } catch (error) {
+    console.error("Invalid recent cities data:", error);
+    return [];
+  }
+}
+
+// Save a selected city in recent cities
+function saveRecentCity(city) {
+  const cities = getRecentCities();
+
+  const cityKey = getWeatherCacheKey(city);
+
+  const updatedCities = [
+    city,
+    ...cities.filter((item) => getWeatherCacheKey(item) !== cityKey),
+  ].slice(0, 5);
+
+  localStorage.setItem("recentCities", JSON.stringify(updatedCities));
+
+  renderRecentCities();
+}
+
+// Render recent cities
+function renderRecentCities() {
+  const cities = getRecentCities();
+
+  recentCitiesList.replaceChildren();
+
+  recentCitiesSection.hidden = cities.length === 0;
+
+  cities.forEach((city) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "recent-city-button";
+    button.textContent = city.name;
+
+    button.addEventListener("click", () => {
+      selectCity(city);
+    });
+
+    recentCitiesList.append(button);
+  });
+}
+
+// Initialize the application
+function initializeApp() {
+  renderRecentCities();
+  console.log("Weather App initialized successfully!");
+}
+initializeApp();
 
 // Register temperature unit selection
 temperatureUnitSelect.value = temperatureUnit;

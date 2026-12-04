@@ -410,3 +410,36 @@ button:disabled {
   background-color: var(--surface-color);
   color: var(--text-color);
 }
+
+/* ==============================
+   Recent cities
+================================= */
+
+.recent-cities-section {
+  margin-top: 28px;
+  margin-bottom: 28px;
+}
+
+.recent-cities-section h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+}
+
+.recent-cities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.recent-city-button {
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background-color: var(--surface-color);
+  color: var(--text-color);
+}
+
+.recent-city-button:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
